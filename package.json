@@ -1,10 +1,10 @@
 {
   "name": "talaqa",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "طلاقة — مؤقّت الطلاقة القرائية للمدرسة الابتدائية: نصوص مشكولة قصيرة، توقيت، حساب الكلمات في الدقيقة والصحيحة، يعمل دون اتصال",
   "type": "module",
   "main": "./dist/talaqa.js",
-  "files": ["dist", "src", "test", "demo", "README.md", "LICENSE", "NOTICE", "CITATION.cff"],
+  "files": ["fonts", "dist", "src", "test", "demo", "README.md", "LICENSE", "NOTICE", "CITATION.cff"],
   "scripts": { "test": "node test/test.mjs && node test/heldout.mjs" },
   "keywords": ["arabic", "reading-fluency", "education", "elementary", "offline"],
   "author": "جمال أيمن",
