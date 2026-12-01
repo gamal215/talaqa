@@ -7,7 +7,7 @@
   :root { --ink:#23201d; --soft:#6b645c; --line:#e5dfd7; --bg:#fbfaf7; --accent:#3c6e47; --warn:#8a5a00; --chip:#eef5ef; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Times New Roman",serif; line-height:2; }
+    font-family:var(--font); line-height:2; }
   main { max-width:860px; margin:0 auto; padding:40px 24px 80px; }
   h1 { font-size:2.1rem; margin:0 0 4px; font-weight:700; }
   .sub { color:var(--soft); margin:0 0 26px; font-size:1.02rem; }
@@ -32,6 +32,7 @@
 </style>
 <main>
   <h1>طلاقة</h1>
+<div style="text-align:center;font-size:.9rem;margin:.3rem 0"><label for="fontpick">الخط</label> <select id="fontpick"></select></div>
   <p class="sub">مؤقّت الطلاقة القرائية: نص مشكول من بنك قصير، الطفل يقرأ جهرًا وأنت تضغط البداية والنهاية وتعدّ الأخطاء، فيحسب الكلمات في الدقيقة والكلمات الصحيحة ويقارنها بهدف تختاره. يعمل في الصفحة نفسها بلا خادم.</p>
 
   <div class="panel noprint">
@@ -68,6 +69,7 @@
   <p class="meta">معاملات الرابط:</p>
   <code dir="ltr" style="display:block;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px">?i=0&target=60&auto=1</code>
 </main>
+<script src="../fonts/picker.js"></script>
 <script src="../dist/talaqa.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
