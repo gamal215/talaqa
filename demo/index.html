@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلاقة — مؤقّت الطلاقة القرائية</title>
+<style>
+  :root { --ink:#23201d; --soft:#6b645c; --line:#e5dfd7; --bg:#fbfaf7; --accent:#3c6e47; --warn:#8a5a00; --chip:#eef5ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Times New Roman",serif; line-height:2; }
+  main { max-width:860px; margin:0 auto; padding:40px 24px 80px; }
+  h1 { font-size:2.1rem; margin:0 0 4px; font-weight:700; }
+  .sub { color:var(--soft); margin:0 0 26px; font-size:1.02rem; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+  label { display:block; font-size:.85rem; color:var(--soft); margin-bottom:6px; }
+  input,select { font:inherit; font-size:1.05rem; padding:8px 10px; border:1px solid var(--line);
+    border-radius:9px; background:#fff; color:var(--ink); min-width:80px; }
+  button { font:inherit; font-size:1.1rem; padding:9px 26px; border-radius:9px; border:1px solid var(--accent);
+    background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); }
+  .passage { font-size:1.9rem; background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px 30px; }
+  .passage .t { color:var(--soft); font-size:1rem; margin-bottom:8px; }
+  .timer { font-size:2.6rem; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .result .num { font-size:1.6rem; font-weight:700; color:var(--accent); }
+  .result .band { font-size:1.3rem; color:var(--warn); font-weight:700; }
+  .meta { color:var(--soft); font-size:.9rem; }
+  .err-row { display:flex; gap:10px; align-items:center; }
+  .err-row button { padding:4px 18px; font-size:1.3rem; }
+  #errv { font-size:1.4rem; min-width:2ch; text-align:center; }
+  @media print { .noprint { display:none; } body { background:#fff; } }
+</style>
+<main>
+  <h1>طلاقة</h1>
+  <p class="sub">مؤقّت الطلاقة القرائية: نص مشكول من بنك قصير، الطفل يقرأ جهرًا وأنت تضغط البداية والنهاية وتعدّ الأخطاء، فيحسب الكلمات في الدقيقة والكلمات الصحيحة ويقارنها بهدف تختاره. يعمل في الصفحة نفسها بلا خادم.</p>
+
+  <div class="panel noprint">
+    <div class="row">
+      <div>
+        <label>النص</label>
+        <select id="which"></select>
+      </div>
+      <div>
+        <label>الهدف (كلمة صحيحة/دقيقة)</label>
+        <input id="target" type="number" min="1" value="60">
+      </div>
+      <button id="reset" class="ghost">نص آخر</button>
+    </div>
+  </div>
+
+  <div class="passage"><div class="t" id="ptitle"></div><div id="ptext"></div><div class="meta" id="pwords"></div></div>
+
+  <div class="panel noprint" style="margin-top:20px">
+    <div class="row">
+      <div class="timer" id="clock">0.0</div>
+      <button id="go">ابدأ القراءة</button>
+      <div class="err-row">
+        <label style="margin:0">الأخطاء</label>
+        <button type="button" id="errm" class="ghost">−</button>
+        <span id="errv">0</span>
+        <button type="button" id="errp" class="ghost">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel result hidden" id="result" style="display:none"></div>
+  <p class="meta">قاعدة العدّ: الكلمة ما بين مسافتين. الهدف المبدئي إرشاد من المؤلف (٤٠/٦٠/٨٠ للمستويات) وليس معيارًا رسميًا — عدّله كما يناسب فصلك. معاملات الرابط: <span dir="ltr">?i=&target=&auto=1</span></p>
+</main>
+<script src="../dist/talaqa.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let idx = 0, t0 = null, raf = null, errors = 0;
+const sel = $('which');
+Talaqa.PASSAGES.forEach((p, i) => {
+  const o = document.createElement('option');
+  o.value = i; o.textContent = `مستوى ${p.level} — ${p.title} (${p.words} كلمة)`;
+  sel.appendChild(o);
+});
+function load(i) {
+  idx = i; const p = Talaqa.PASSAGES[i];
+  $('ptitle').textContent = p.title + ' — مستوى ' + p.level;
+  $('ptext').textContent = p.text;
+  $('pwords').textContent = 'عدد الكلمات: ' + p.words;
+  $('target').value = Talaqa.suggestTarget(p.level);
+  errors = 0; $('errv').textContent = '0';
+  $('result').style.display = 'none';
+  stop(); $('clock').textContent = '0.0'; $('go').textContent = 'ابدأ القراءة';
+}
+function tick() {
+  if (t0 === null) return;
+  $('clock').textContent = ((performance.now() - t0) / 1000).toFixed(1);
+  raf = requestAnimationFrame(tick);
+}
+function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
+$('go').onclick = () => {
+  if (t0 === null) { t0 = performance.now(); tick(); $('go').textContent = 'انتهت القراءة'; }
+  else {
+    const seconds = (performance.now() - t0) / 1000;
+    stop(); t0 = null; $('go').textContent = 'ابدأ القراءة';
+    const p = Talaqa.PASSAGES[idx];
+    const r = Talaqa.score({ seconds, words: p.words, errors });
+    const b = Talaqa.band(r.cwpm, +$('target').value);
+    $('result').style.display = '';
+    $('result').innerHTML = `<div>الزمن: <b>${seconds.toFixed(1)}</b> ثانية · الكلمات: <b>${p.words}</b> · الأخطاء: <b>${r.errors}</b></div>` +
+      `<div>الكلمات في الدقيقة: <span class="num">${r.wpm}</span> · الصحيحة في الدقيقة: <span class="num">${r.cwpm}</span></div>` +
+      `<div>مقارنة بالهدف (${$('target').value}): <span class="band">${b}</span></div>`;
+  }
+};
+$('errp').onclick = () => { errors++; $('errv').textContent = errors; };
+$('errm').onclick = () => { if (errors > 0) errors--; $('errv').textContent = errors; };
+$('reset').onclick = () => { const n = (idx + 1) % Talaqa.PASSAGES.length; sel.value = n; load(n); };
+sel.onchange = () => load(+sel.value);
+const q = new URLSearchParams(location.search);
+load(q.get('i') ? +q.get('i') : 0);
+if (q.get('target')) $('target').value = q.get('target');
+if (q.get('auto') === '1') { $('go').click(); }
+</script>
